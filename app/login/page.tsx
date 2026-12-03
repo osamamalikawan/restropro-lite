@@ -22,11 +22,25 @@ export default function OwnerLoginPage() {
 
   // Mirrors the prototype's inline bootstrap script: if a restaurant was already resolved
   // this session, skip straight to the staff picker instead of asking for the password again.
+  // RestroPro Server: one restaurant per server, so there is no owner login on its devices.
+  const isLocalServer = process.env.NEXT_PUBLIC_RP_LOCAL === "1";
+  const [localChecking, setLocalChecking] = useState(isLocalServer);
   useEffect(() => {
     if (sessionStorage.getItem(ACTIVE_RESTAURANT_KEY)) {
       router.replace("/login/staff");
+      return;
     }
-  }, [router]);
+    if (!isLocalServer) return;
+    fetch("/api/rp/local-restaurant", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.slug) {
+          sessionStorage.setItem(ACTIVE_RESTAURANT_KEY, JSON.stringify({ slug: d.slug, name: d.name }));
+          router.replace("/login/staff");
+        } else setLocalChecking(false);
+      })
+      .catch(() => setLocalChecking(false));
+  }, [router, isLocalServer]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -46,6 +60,8 @@ export default function OwnerLoginPage() {
     sessionStorage.setItem(ACTIVE_RESTAURANT_KEY, JSON.stringify({ slug: data.slug, name: data.name }));
     router.push("/login/staff");
   }
+
+  if (localChecking) return null;
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-5 py-10 relative overflow-hidden bg-canvas">

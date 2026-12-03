@@ -100,6 +100,8 @@ export default function OwnerLoginPage() {
         </button>
       </form>
 
+      <a href="/__server" className="relative z-10 mt-5 text-[11px] text-ink-faint underline">Server settings</a>
+
     </main>
   );
 }

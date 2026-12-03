@@ -21,7 +21,9 @@ export async function getSessionPolicy(admin: Admin, restaurantId: string): Prom
   const { data } = await admin.from("restaurant_settings").select("*").eq("restaurant_id", restaurantId).maybeSingle();
   const mins = Math.round(Number(data?.idle_logout_minutes));
   const policy: SessionPolicy = {
-    singleDevice: data?.single_device_login !== false, // on unless it was switched off
+    // One-device-per-user is disabled for every restaurant (the per-restaurant setting is ignored).
+    // To bring it back, replace this line with:  data?.single_device_login !== false
+    singleDevice: false,
     idleMs: (Number.isFinite(mins) && mins >= 2 ? Math.min(mins, 60) : DEFAULT_IDLE_MINUTES) * 60_000,
   };
   cache.set(restaurantId, { at: Date.now(), policy });

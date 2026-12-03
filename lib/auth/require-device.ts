@@ -65,6 +65,15 @@ export async function requireDevice(req: Request): Promise<DeviceAuth> {
     return { ok: false, status: 402, code: "subscription_expired", error: "Subscription expired. Renew to keep syncing." };
   }
 
+  // RestroPro Server only: the administrator can block a device from the server's control panel.
+  if (process.env.RP_SUPERVISOR_URL) {
+    try {
+      const r = await fetch(`${process.env.RP_SUPERVISOR_URL}/internal/device-blocked?id=${encodeURIComponent("dev-" + device.id)}`, {
+        headers: { "x-rp-key": process.env.RP_INTERNAL_KEY ?? "" }, cache: "no-store", signal: AbortSignal.timeout(2000),
+      });
+      if ((await r.json())?.blocked) return { ok: false, status: 403, code: "device_blocked", error: "This device was blocked by the administrator." };
+    } catch { /* if the supervisor does not answer, do not lock the restaurant out */ }
+  }
   await admin.from("devices").update({ last_seen_at: new Date().toISOString() }).eq("id", device.id);
   const ctx: DeviceContext = { deviceId: device.id, restaurantId: device.restaurant_id };
   if (authCache.size > 500) authCache.clear();

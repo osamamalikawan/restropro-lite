@@ -8,9 +8,11 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "build:desktop": "node scripts/build-desktop.js"
+    "build:desktop": "node scripts/build-desktop.js",
+    "build:server": "node scripts/build-server.js"
   },
   "dependencies": {
+    "@supabase/postgrest-js": "^2.120.0",
     "@supabase/ssr": "^0.5.1",
     "@supabase/supabase-js": "^2.45.4",
     "@tauri-apps/api": "^2.12.0",
